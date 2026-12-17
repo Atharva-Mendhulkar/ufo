@@ -8,3 +8,7 @@ dist
 types
 .conf*
 *vitest-temp*
+
+reports
+.stryker-tmp
+.mutant-shift-tmp
