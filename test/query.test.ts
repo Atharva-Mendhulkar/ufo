@@ -158,4 +158,22 @@ describe("parseQuery", () => {
     expect(parseQuery("foo=bar&")).toEqual({ foo: "bar" });
     expect(parseQuery("&foo=bar")).toEqual({ foo: "bar" });
   });
+
+  test("parses valid key=value parameters (kills ArrayDeclaration mutant)", () => {
+    expect(parseQuery("foo=bar")).toEqual({ foo: "bar" });
+    expect(parseQuery("a=1&b=2")).toEqual({ a: "1", b: "2" });
+    expect(parseQuery("?valid=value")).toEqual({ valid: "value" });
+  });
+
+  test("__proto__ key is filtered out (kills StringLiteral __proto__ mutant)", () => {
+    const result = parseQuery("__proto__=polluted");
+    expect(result).not.toHaveProperty("__proto__");
+    expect(Object.keys(result)).toHaveLength(0);
+  });
+
+  test("constructor key is filtered out (kills StringLiteral constructor mutant)", () => {
+    const result = parseQuery("constructor=polluted");
+    expect(result).not.toHaveProperty("constructor");
+    expect(Object.keys(result)).toHaveLength(0);
+  });
 });
