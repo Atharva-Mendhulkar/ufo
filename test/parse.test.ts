@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseURL, parseHost, parseFilename } from "../src";
+import { parseURL, parseHost, parseFilename, stringifyParsedURL } from "../src";
 
 describe("parseURL", () => {
   const tests = [
@@ -174,6 +174,43 @@ describe("parseURL", () => {
         hash: "",
       },
     },
+    // Mutant 3: leading whitespace before special protocol should still match
+    {
+      input: "  javascript:alert('hello')",
+      out: {
+        protocol: "javascript:",
+        auth: "",
+        host: "",
+        href: "javascript:alert('hello')",
+        pathname: "alert('hello')",
+        search: "",
+        hash: "",
+      },
+    },
+    {
+      input: "\tdata:text/plain,hello",
+      out: {
+        protocol: "data:",
+        auth: "",
+        host: "",
+        href: "data:text/plain,hello",
+        pathname: "text/plain,hello",
+        search: "",
+        hash: "",
+      },
+    },
+    // Mutant 2: special protocol in middle of URL should NOT be treated as special
+    {
+      input: "http://example.com/javascript:alert(1)",
+      out: {
+        protocol: "http:",
+        auth: "",
+        host: "example.com",
+        pathname: "/javascript:alert(1)",
+        search: "",
+        hash: "",
+      },
+    },
   ];
 
   for (const t of tests) {
@@ -181,6 +218,14 @@ describe("parseURL", () => {
       expect(structuredClone(parseURL(t.input))).toEqual(t.out);
     });
   }
+});
+
+describe("stringifyParsedURL", () => {
+  test("protocol-relative URL includes //", () => {
+    const parsed = parseURL("//example.com/path");
+    // protocolRelative symbol should be true, causing // to be prepended
+    expect(stringifyParsedURL(parsed)).toBe("//example.com/path");
+  });
 });
 
 describe("parseHost", () => {
