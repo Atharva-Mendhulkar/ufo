@@ -128,6 +128,30 @@ describe("parseQuery", () => {
     expect(parseQuery("foo=bar&constructor=polluted")).toEqual({ foo: "bar" });
   });
 
+  test("__proto__ alone is filtered out (kills LogicalOperator && ConditionalExpression mutants)", () => {
+    const result = parseQuery("__proto__=polluted");
+    expect(result).not.toHaveProperty("__proto__");
+    expect(Object.keys(result)).toHaveLength(0);
+  });
+
+  test("constructor alone is filtered out (kills LogicalOperator && ConditionalExpression mutants)", () => {
+    const result = parseQuery("constructor=polluted");
+    expect(result).not.toHaveProperty("constructor");
+    expect(Object.keys(result)).toHaveLength(0);
+  });
+
+  test("__proto__ with other params preserves only valid keys (kills mutants)", () => {
+    const result = parseQuery("foo=bar&__proto__=polluted&baz=qux");
+    expect(result).toEqual({ foo: "bar", baz: "qux" });
+    expect(result).not.toHaveProperty("__proto__");
+  });
+
+  test("constructor with other params preserves only valid keys (kills mutants)", () => {
+    const result = parseQuery("foo=bar&constructor=polluted&baz=qux");
+    expect(result).toEqual({ foo: "bar", baz: "qux" });
+    expect(result).not.toHaveProperty("constructor");
+  });
+
   test("handles empty parameter segments", () => {
     expect(parseQuery("")).toEqual({});
     expect(parseQuery("&")).toEqual({});
