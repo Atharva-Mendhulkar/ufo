@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { filterQuery, getQuery, withQuery } from "../src";
+import { filterQuery, getQuery, parseQuery, withQuery } from "../src";
 
 describe("withQuery", () => {
   const tests = [
@@ -108,4 +108,30 @@ describe("getQuery", () => {
       expect(getQuery(t)).toMatchObject(tests[t]);
     });
   }
+});
+
+describe("parseQuery", () => {
+  test("handles query string without leading ?", () => {
+    expect(parseQuery("foo=bar")).toEqual({ foo: "bar" });
+    expect(parseQuery("a=1&b=2")).toEqual({ a: "1", b: "2" });
+  });
+
+  test("ignores __proto__ key to prevent prototype pollution", () => {
+    expect(parseQuery("__proto__=polluted")).toEqual({});
+    expect(parseQuery("?__proto__=polluted")).toEqual({});
+    expect(parseQuery("foo=bar&__proto__=polluted")).toEqual({ foo: "bar" });
+  });
+
+  test("ignores constructor key to prevent prototype pollution", () => {
+    expect(parseQuery("constructor=polluted")).toEqual({});
+    expect(parseQuery("?constructor=polluted")).toEqual({});
+    expect(parseQuery("foo=bar&constructor=polluted")).toEqual({ foo: "bar" });
+  });
+
+  test("handles empty parameter segments", () => {
+    expect(parseQuery("")).toEqual({});
+    expect(parseQuery("&")).toEqual({});
+    expect(parseQuery("foo=bar&")).toEqual({ foo: "bar" });
+    expect(parseQuery("&foo=bar")).toEqual({ foo: "bar" });
+  });
 });
